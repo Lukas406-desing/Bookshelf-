@@ -91,6 +91,36 @@
     .series-stack-back-2 {
       transform: translate(11px, -9px) rotate(4.5deg);
     }
+    /* Custom iOS-ähnlicher Range-Slider für präzisen Seitenfortschritt */
+    input[type="range"].ios-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(118, 118, 128, 0.18);
+      outline: none;
+    }
+    input[type="range"].ios-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 0.5px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22), 0 1px 2px rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+    }
+    input[type="range"].ios-slider::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 0.5px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22), 0 1px 2px rgba(0, 0, 0, 0.12);
+      cursor: pointer;
+    }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -150,16 +180,58 @@
   <main class="max-w-3xl mx-auto px-4 pt-4">
     <!-- TAB 1: BÜCHERREGAL -->
     <section id="tab-shelf" class="space-y-5">
+      <!-- Verbesserte Karte für aktuell gelesene Bücher -->
+      <div id="currently-reading-section" class="hidden space-y-2.5"></div>
+
       <div id="shelf-summary" class="flex items-center justify-between text-[12px] font-medium text-[#8e8e93] px-1"></div>
       <div id="shelf-container" class="space-y-8"></div>
     </section>
 
-    <!-- TAB 2: STATISTIKEN -->
+    <!-- TAB 2: KI-BUCHEMPFEHLUNGEN -->
+    <section id="tab-ai" class="hidden space-y-4">
+      <div class="ios-card p-4 space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wide text-[#007aff]">Persönlicher Lese-Assistent</p>
+            <h2 class="text-[20px] font-bold text-black">KI-Buchempfehlungen</h2>
+            <p class="text-[13px] text-[#6e6e73] mt-0.5">Analysiert deine vorhandenen Bücher, Reihen und Genres für passende nächste Titel.</p>
+          </div>
+          <div class="w-10 h-10 rounded-2xl bg-[#007aff]/12 text-[#007aff] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-[12px] font-medium text-[#6e6e73]">Stimmung oder Wunschrichtung (optional)</label>
+          <input
+            id="inp-ai-mood"
+            type="text"
+            placeholder="z. B. rasanter Gerichtsthriller, Science-Fiction oder wie Dan Brown …"
+            class="w-full px-3.5 py-2.5 rounded-[12px] bg-[#f2f2f7] text-[14px] text-black placeholder-[#8e8e93] focus:outline-none focus:ring-2 focus:ring-[#007aff]/30"
+          />
+          <div class="flex flex-wrap gap-1.5 pt-0.5">
+            <button type="button" data-mood="Passend zu meinen bestehenden Buchreihen" class="ai-mood-chip px-2.5 py-1 rounded-full bg-[#f2f2f7] text-[12px] font-medium text-[#3c3c43] active:bg-[#007aff]/15">Reihen fortsetzen</button>
+            <button type="button" data-mood="Spannender Thriller mit überraschenden Wendungen" class="ai-mood-chip px-2.5 py-1 rounded-full bg-[#f2f2f7] text-[12px] font-medium text-[#3c3c43] active:bg-[#007aff]/15">Thriller-Twist</button>
+            <button type="button" data-mood="Verständliches Sachbuch über Wissenschaft oder Finanzen" class="ai-mood-chip px-2.5 py-1 rounded-full bg-[#f2f2f7] text-[12px] font-medium text-[#3c3c43] active:bg-[#007aff]/15">Wissen & Finanzen</button>
+          </div>
+        </div>
+
+        <button id="btn-generate-ai" type="button" class="w-full py-3 rounded-[14px] bg-[#007aff] active:opacity-80 text-white text-[15px] font-semibold transition flex items-center justify-center gap-2">
+          <span>Empfehlungen für mein Regal generieren</span>
+        </button>
+      </div>
+
+      <div id="ai-results-container" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 3: STATISTIKEN -->
     <section id="tab-stats" class="hidden space-y-4">
       <div id="stats-content" class="space-y-4"></div>
     </section>
 
-    <!-- TAB 3: EINSTELLUNGEN & BACKUP (iOS Grouped Table Style) -->
+    <!-- TAB 4: EINSTELLUNGEN & BACKUP (iOS Grouped Table Style) -->
     <section id="tab-settings" class="hidden space-y-5">
       <div class="space-y-1.5">
         <p class="px-4 text-[12px] font-medium uppercase tracking-wide text-[#6e6e73]">Bibliothek & Daten</p>
@@ -178,7 +250,7 @@
             <input id="inp-import-json" type="file" accept=".json,application/json" class="hidden" />
           </label>
           <button id="btn-reset-default" type="button" class="w-full px-4 py-3.5 flex items-center justify-between text-left active:bg-zinc-100 transition">
-            <span class="text-[15px] text-black">Auf die 17 Thalia-Bücher zurücksetzen</span>
+            <span class="text-[15px] text-black">Standard-Regal (inkl. Robert Langdon 1–6) laden</span>
             <span class="text-[15px] text-[#007aff] font-medium">Zurücksetzen</span>
           </button>
         </div>
@@ -194,20 +266,26 @@
 
   <!-- iOS Bottom Tab Bar -->
   <nav class="fixed bottom-0 inset-x-0 z-30 ios-tab-blur border-t border-black/[0.1]">
-    <div class="max-w-3xl mx-auto px-6 pt-1.5 pb-4 flex items-center justify-around">
-      <button type="button" data-tab="shelf" class="nav-btn flex flex-col items-center gap-0.5 py-0.5 px-5 text-[#007aff] font-semibold">
+    <div class="max-w-3xl mx-auto px-3 pt-1.5 pb-4 flex items-center justify-around">
+      <button type="button" data-tab="shelf" class="nav-btn flex flex-col items-center gap-0.5 py-0.5 px-3 text-[#007aff] font-semibold">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
         </svg>
         <span class="text-[10px]">Regal</span>
       </button>
-      <button type="button" data-tab="stats" class="nav-btn flex flex-col items-center gap-0.5 py-0.5 px-5 text-[#8e8e93] font-medium">
+      <button type="button" data-tab="ai" class="nav-btn flex flex-col items-center gap-0.5 py-0.5 px-3 text-[#8e8e93] font-medium">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+        </svg>
+        <span class="text-[10px]">KI-Tipps</span>
+      </button>
+      <button type="button" data-tab="stats" class="nav-btn flex flex-col items-center gap-0.5 py-0.5 px-3 text-[#8e8e93] font-medium">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
         <span class="text-[10px]">Statistik</span>
       </button>
-      <button type="button" data-tab="settings" class="nav-btn flex flex-col items-center gap-0.5 py-0.5 px-5 text-[#8e8e93] font-medium">
+      <button type="button" data-tab="settings" class="nav-btn flex flex-col items-center gap-0.5 py-0.5 px-3 text-[#8e8e93] font-medium">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -710,6 +788,7 @@
       { title: 'Das verlorene Symbol', author: 'Dan Brown', genre: 'Thriller', pages: 768, isbn: '9783404160006', series: 'Robert Langdon', seriesNumber: 3, theme: 'slate' },
       { title: 'Inferno', author: 'Dan Brown', genre: 'Thriller', pages: 688, isbn: '9783404170968', series: 'Robert Langdon', seriesNumber: 4, theme: 'crimson' },
       { title: 'Origin', author: 'Dan Brown', genre: 'Thriller', pages: 672, isbn: '9783404178117', series: 'Robert Langdon', seriesNumber: 5, theme: 'navy' },
+      { title: 'The Secret of Secrets', author: 'Dan Brown', genre: 'Thriller', pages: 688, isbn: '9783785729403', series: 'Robert Langdon', seriesNumber: 6, theme: 'violet' },
       { title: 'Dampfnudelblues', author: 'Rita Falk', genre: 'Krimi', pages: 272, isbn: '9783423248501', series: 'Franz Eberhofer', seriesNumber: 2, theme: 'emerald' },
       { title: 'Schweinskopf al dente', author: 'Rita Falk', genre: 'Krimi', pages: 272, isbn: '9783423248921', series: 'Franz Eberhofer', seriesNumber: 3, theme: 'crimson' },
       { title: 'Fourth Wing – Flammengeküsst', author: 'Rebecca Yarros', genre: 'Fantasy', pages: 768, isbn: '9783423283403', series: 'Flammengeküsst', seriesNumber: 1, theme: 'amber' },
@@ -717,8 +796,59 @@
       { title: 'Der Astronaut', author: 'Andy Weir', genre: 'Sci-Fi', pages: 560, isbn: '9783453321342', series: '', seriesNumber: null, theme: 'navy' }
     ];
 
+    const DAN_BROWN_SEQUELS = [
+      {
+        id: 'danbrown-langdon-3',
+        title: 'Das verlorene Symbol',
+        author: 'Dan Brown',
+        genre: 'Thriller',
+        pages: 768,
+        isbn: '9783404160006',
+        series: 'Robert Langdon',
+        seriesNumber: 3,
+        theme: 'slate',
+        notes: 'Robert Langdon · Band 3'
+      },
+      {
+        id: 'danbrown-langdon-4',
+        title: 'Inferno',
+        author: 'Dan Brown',
+        genre: 'Thriller',
+        pages: 688,
+        isbn: '9783404170968',
+        series: 'Robert Langdon',
+        seriesNumber: 4,
+        theme: 'crimson',
+        notes: 'Robert Langdon · Band 4'
+      },
+      {
+        id: 'danbrown-langdon-5',
+        title: 'Origin',
+        author: 'Dan Brown',
+        genre: 'Thriller',
+        pages: 672,
+        isbn: '9783404178117',
+        series: 'Robert Langdon',
+        seriesNumber: 5,
+        theme: 'navy',
+        notes: 'Robert Langdon · Band 5'
+      },
+      {
+        id: 'danbrown-langdon-6',
+        title: 'The Secret of Secrets',
+        author: 'Dan Brown',
+        genre: 'Thriller',
+        pages: 688,
+        isbn: '9783785729403',
+        series: 'Robert Langdon',
+        seriesNumber: 6,
+        theme: 'violet',
+        notes: 'Robert Langdon · Band 6'
+      }
+    ];
+
     function buildDefaultBooks() {
-      return Object.entries(THALIA_ARTICLE_MAP).map(([articleId, item], idx) => ({
+      const thaliaBooks = Object.entries(THALIA_ARTICLE_MAP).map(([articleId, item], idx) => ({
         id: `thalia-${articleId.toLowerCase()}`,
         title: item.title,
         author: item.author,
@@ -736,6 +866,41 @@
         finishedMonth: '',
         addedAt: Date.now() - (idx * 1000)
       }));
+
+      const langdonSequels = DAN_BROWN_SEQUELS.map((item, idx) => ({
+        ...item,
+        pagesRead: 0,
+        status: 'wishlist',
+        rating: 0,
+        coverUrl: getOpenLibraryCoverUrl(item.isbn),
+        finishedMonth: '',
+        addedAt: Date.now() - ((thaliaBooks.length + idx) * 1000)
+      }));
+
+      return [...thaliaBooks, ...langdonSequels];
+    }
+
+    function ensureDanBrownSequelsPresent() {
+      let addedAny = false;
+      DAN_BROWN_SEQUELS.forEach((seq, idx) => {
+        const exists = state.books.some(b =>
+          b.title.trim().toLowerCase() === seq.title.trim().toLowerCase() &&
+          b.author.trim().toLowerCase().includes('dan brown')
+        );
+        if (!exists) {
+          state.books.push({
+            ...seq,
+            pagesRead: 0,
+            status: 'wishlist',
+            rating: 0,
+            coverUrl: getOpenLibraryCoverUrl(seq.isbn),
+            finishedMonth: '',
+            addedAt: Date.now() - (idx * 500)
+          });
+          addedAny = true;
+        }
+      });
+      if (addedAny) saveState();
     }
 
     // =========================================================================
@@ -745,7 +910,9 @@
       books: [],
       activeTab: 'shelf',
       filter: 'all',
-      searchQuery: ''
+      searchQuery: '',
+      aiRecommendations: [],
+      aiLoading: false
     };
 
     function loadState() {
@@ -755,6 +922,7 @@
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.books)) {
             state.books = parsed.books;
+            ensureDanBrownSequelsPresent();
             return;
           }
         }
@@ -894,6 +1062,7 @@
     function render() {
       // Tabs umschalten
       document.getElementById('tab-shelf').classList.toggle('hidden', state.activeTab !== 'shelf');
+      document.getElementById('tab-ai').classList.toggle('hidden', state.activeTab !== 'ai');
       document.getElementById('tab-stats').classList.toggle('hidden', state.activeTab !== 'stats');
       document.getElementById('tab-settings').classList.toggle('hidden', state.activeTab !== 'settings');
       document.getElementById('shelf-controls').classList.toggle('hidden', state.activeTab !== 'shelf');
@@ -913,8 +1082,98 @@
           : 'filter-chip px-3.5 py-1.5 rounded-full text-[13px] font-medium bg-white text-black shadow-2xs shrink-0';
       });
 
-      if (state.activeTab === 'shelf') renderShelf();
+      if (state.activeTab === 'shelf') {
+        renderCurrentlyReading();
+        renderShelf();
+      }
+      if (state.activeTab === 'ai') renderAiSection();
       if (state.activeTab === 'stats') renderStats();
+    }
+
+    function renderCurrentlyReading() {
+      const container = document.getElementById('currently-reading-section');
+      if (!container) return;
+
+      const readingBooks = state.books.filter(b => b.status === 'reading');
+      if (readingBooks.length === 0 || state.filter === 'read' || state.filter === 'wishlist') {
+        container.innerHTML = '';
+        container.classList.add('hidden');
+        return;
+      }
+
+      container.classList.remove('hidden');
+      container.innerHTML = `
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[12px] font-semibold uppercase tracking-wide text-[#007aff]">Aktuell am Lesen (${readingBooks.length})</span>
+          <span class="text-[11px] text-[#8e8e93]">Tippen zum Aktualisieren</span>
+        </div>
+        <div class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+          ${readingBooks.map(book => {
+            const pages = Math.max(1, Number(book.pages) || 300);
+            const read = Math.min(pages, Math.max(0, Number(book.pagesRead) || 0));
+            const pct = Math.min(100, Math.round((read / pages) * 100));
+            const remaining = Math.max(0, pages - read);
+            return `
+              <div class="ios-card p-3.5 shrink-0 w-[290px] sm:w-[320px] flex gap-3.5 items-center border border-black/[0.04]">
+                <button type="button" data-open-reading-id="${escapeHtml(book.id)}" class="reading-open-btn shrink-0 focus:outline-none">
+                  ${renderBookCoverVisual(book, 'w-16 h-24')}
+                </button>
+                <div class="flex-1 min-w-0 space-y-1.5">
+                  <button type="button" data-open-reading-id="${escapeHtml(book.id)}" class="reading-open-btn text-left block w-full focus:outline-none">
+                    ${book.series ? `<p class="text-[10px] font-semibold uppercase tracking-wide text-[#007aff] truncate">${escapeHtml(book.series)}${book.seriesNumber ? ` · Band ${book.seriesNumber}` : ''}</p>` : ''}
+                    <h3 class="text-[15px] font-bold text-black leading-snug line-clamp-1">${escapeHtml(book.title)}</h3>
+                    <p class="text-[12px] text-[#8e8e93] truncate">${escapeHtml(book.author)}</p>
+                  </button>
+
+                  <div class="space-y-1 pt-0.5">
+                    <div class="flex items-center justify-between text-[11px] font-medium">
+                      <span class="text-[#3c3c43]">Seite ${read} / ${pages}</span>
+                      <span class="text-[#007aff] font-bold">${pct}%</span>
+                    </div>
+                    <div class="h-2 rounded-full bg-[#767680]/[0.14] overflow-hidden">
+                      <div class="h-full bg-[#007aff] rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-1.5 pt-1">
+                    <span class="text-[10px] text-[#8e8e93]">Noch ${remaining} S.</span>
+                    <div class="flex items-center gap-1">
+                      <button type="button" data-quick-plus-id="${escapeHtml(book.id)}" data-step="10" class="quick-page-btn px-2 py-1 rounded-lg bg-[#007aff]/12 active:bg-[#007aff]/25 text-[#007aff] text-[11px] font-semibold">
+                        +10 S.
+                      </button>
+                      <button type="button" data-open-reading-id="${escapeHtml(book.id)}" class="reading-open-btn px-2 py-1 rounded-lg bg-[#f2f2f7] text-[#3c3c43] text-[11px] font-semibold">
+                        Fortschritt
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      container.querySelectorAll('.reading-open-btn').forEach(btn => {
+        btn.addEventListener('click', () => openBookDetail(btn.dataset.openReadingId));
+      });
+
+      container.querySelectorAll('.quick-page-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const book = state.books.find(b => b.id === btn.dataset.quickPlusId);
+          if (!book) return;
+          const step = Number(btn.dataset.step) || 10;
+          const maxPages = Math.max(1, Number(book.pages) || 300);
+          book.pagesRead = Math.min(maxPages, (Number(book.pagesRead) || 0) + step);
+          if (book.pagesRead >= maxPages) {
+            book.status = 'read';
+            showToast(`Glückwunsch! „${book.title}“ beendet`);
+          } else {
+            showToast(`Seite ${book.pagesRead} von ${maxPages}`);
+          }
+          saveState();
+          render();
+        });
+      });
     }
 
     function renderShelf() {
@@ -1074,7 +1333,9 @@
       const book = state.books.find(b => b.id === bookId);
       if (!book) return;
       const card = document.getElementById('detail-modal-card');
-      const pct = book.pages > 0 ? Math.min(100, Math.round(((book.pagesRead || 0) / book.pages) * 100)) : 0;
+      const maxPages = Math.max(1, Number(book.pages) || 300);
+      const currentRead = Math.min(maxPages, Math.max(0, Number(book.pagesRead) || 0));
+      const pct = Math.min(100, Math.round((currentRead / maxPages) * 100));
 
       card.innerHTML = `
         <div class="ios-sheet-handle sm:hidden"></div>
@@ -1086,7 +1347,7 @@
               <h2 class="text-[19px] font-bold text-black leading-snug">${escapeHtml(book.title)}</h2>
               <p class="text-[14px] text-[#3c3c43]">${escapeHtml(book.author)}</p>
               ${book.series ? `<p class="text-[13px] text-[#007aff] font-medium">${escapeHtml(book.series)}${book.seriesNumber ? ` · Band ${book.seriesNumber}` : ''}</p>` : ''}
-              <p class="text-[12px] text-[#8e8e93]">${book.pages || 0} Seiten ${book.isbn ? `· ISBN ${escapeHtml(book.isbn)}` : ''}</p>
+              <p class="text-[12px] text-[#8e8e93]">${maxPages} Seiten ${book.isbn ? `· ISBN ${escapeHtml(book.isbn)}` : ''}</p>
             </div>
           </div>
           <button id="btn-close-detail" type="button" class="w-7 h-7 rounded-full bg-[#767680]/[0.16] text-[#3c3c43] text-xs font-bold shrink-0">✕</button>
@@ -1102,13 +1363,50 @@
           </div>
         </div>
 
-        <!-- Lesefortschritt -->
-        <div class="mt-4 ios-card p-3.5 space-y-2">
-          <div class="flex justify-between text-[13px]">
-            <span class="font-medium text-black">Lesefortschritt</span>
-            <span class="text-[#007aff] font-semibold">${book.pagesRead || 0} / ${book.pages || 0} S. (${pct}%)</span>
+        <!-- Überarbeiteter Lesefortschritt mit Live-Slider, Plus/Minus & direkter Seitenzahl -->
+        <div class="mt-4 ios-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[13px] font-semibold text-black">Lesefortschritt</span>
+            <div class="flex items-center gap-1.5">
+              <input
+                id="detail-page-number-input"
+                type="number"
+                min="0"
+                max="${maxPages}"
+                value="${currentRead}"
+                class="w-16 px-2 py-1 rounded-[8px] bg-[#f2f2f7] text-right text-[14px] font-bold text-black focus:outline-none focus:ring-2 focus:ring-[#007aff]"
+              />
+              <span class="text-[13px] text-[#8e8e93]">/ ${maxPages} S.</span>
+              <span id="detail-progress-pct" class="ml-1 px-2 py-0.5 rounded-full bg-[#007aff]/12 text-[#007aff] text-[12px] font-bold">${pct}%</span>
+            </div>
           </div>
-          <input id="detail-progress-range" type="range" min="0" max="${book.pages || 500}" value="${book.pagesRead || 0}" class="w-full accent-[#007aff]" />
+
+          <div class="py-1">
+            <input
+              id="detail-progress-range"
+              type="range"
+              min="0"
+              max="${maxPages}"
+              step="1"
+              value="${currentRead}"
+              class="ios-slider"
+              style="background: linear-gradient(to right, #007aff 0%, #007aff ${pct}%, rgba(118,118,128,0.18) ${pct}%, rgba(118,118,128,0.18) 100%);"
+            />
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-delta="-10" class="page-delta-btn py-1.5 rounded-[9px] bg-[#f2f2f7] active:bg-zinc-200 text-[12px] font-semibold text-[#3c3c43]">−10 S.</button>
+            <button type="button" data-delta="-1" class="page-delta-btn py-1.5 rounded-[9px] bg-[#f2f2f7] active:bg-zinc-200 text-[12px] font-semibold text-[#3c3c43]">−1 S.</button>
+            <button type="button" data-delta="1" class="page-delta-btn py-1.5 rounded-[9px] bg-[#007aff]/12 active:bg-[#007aff]/20 text-[12px] font-semibold text-[#007aff]">+1 S.</button>
+            <button type="button" data-delta="10" class="page-delta-btn py-1.5 rounded-[9px] bg-[#007aff]/12 active:bg-[#007aff]/20 text-[12px] font-semibold text-[#007aff]">+10 S.</button>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+            <button type="button" data-pct="25" class="page-pct-btn py-1 rounded-[8px] border border-black/[0.08] text-[11px] font-medium text-[#6e6e73] active:bg-zinc-100">25%</button>
+            <button type="button" data-pct="50" class="page-pct-btn py-1 rounded-[8px] border border-black/[0.08] text-[11px] font-medium text-[#6e6e73] active:bg-zinc-100">50%</button>
+            <button type="button" data-pct="75" class="page-pct-btn py-1 rounded-[8px] border border-black/[0.08] text-[11px] font-medium text-[#6e6e73] active:bg-zinc-100">75%</button>
+            <button type="button" data-pct="100" class="page-pct-btn py-1 rounded-[8px] border border-emerald-200 bg-emerald-50 text-[11px] font-semibold text-emerald-700 active:bg-emerald-100">Fertig</button>
+          </div>
         </div>
 
         <!-- Bewertung -->
@@ -1140,10 +1438,39 @@
 
       document.getElementById('btn-close-detail').addEventListener('click', () => closeModal('detail-modal'));
 
+      const range = document.getElementById('detail-progress-range');
+      const numInput = document.getElementById('detail-page-number-input');
+      const pctBadge = document.getElementById('detail-progress-pct');
+
+      function syncSliderVisualOnly(newVal) {
+        const clamped = Math.min(maxPages, Math.max(0, Math.round(Number(newVal) || 0)));
+        const newPct = Math.min(100, Math.round((clamped / maxPages) * 100));
+        if (range) {
+          range.value = String(clamped);
+          range.style.background = `linear-gradient(to right, #007aff 0%, #007aff ${newPct}%, rgba(118,118,128,0.18) ${newPct}%, rgba(118,118,128,0.18) 100%)`;
+        }
+        if (numInput) numInput.value = String(clamped);
+        if (pctBadge) pctBadge.textContent = `${newPct}%`;
+        return clamped;
+      }
+
+      function commitProgressValue(newVal, refreshSheet = false) {
+        const clamped = syncSliderVisualOnly(newVal);
+        book.pagesRead = clamped;
+        if (book.pagesRead >= maxPages && maxPages > 0) {
+          book.status = 'read';
+        } else if (book.pagesRead > 0 && book.status === 'wishlist') {
+          book.status = 'reading';
+        }
+        saveState();
+        render();
+        if (refreshSheet) openBookDetail(book.id);
+      }
+
       card.querySelectorAll('.status-switch-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           book.status = btn.dataset.setStatus;
-          if (book.status === 'read') book.pagesRead = book.pages;
+          if (book.status === 'read') book.pagesRead = maxPages;
           saveState();
           render();
           openBookDetail(book.id);
@@ -1151,20 +1478,35 @@
         });
       });
 
-      const range = document.getElementById('detail-progress-range');
       if (range) {
+        range.addEventListener('input', (e) => {
+          syncSliderVisualOnly(e.target.value);
+        });
         range.addEventListener('change', (e) => {
-          book.pagesRead = Number(e.target.value) || 0;
-          if (book.pagesRead >= book.pages && book.pages > 0) {
-            book.status = 'read';
-          } else if (book.pagesRead > 0 && book.status === 'wishlist') {
-            book.status = 'reading';
-          }
-          saveState();
-          render();
-          openBookDetail(book.id);
+          commitProgressValue(e.target.value, true);
         });
       }
+
+      if (numInput) {
+        numInput.addEventListener('change', (e) => {
+          commitProgressValue(e.target.value, true);
+        });
+      }
+
+      card.querySelectorAll('.page-delta-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const delta = Number(btn.dataset.delta) || 0;
+          commitProgressValue((Number(book.pagesRead) || 0) + delta, true);
+        });
+      });
+
+      card.querySelectorAll('.page-pct-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetPct = Number(btn.dataset.pct) || 0;
+          const targetPages = Math.round((maxPages * targetPct) / 100);
+          commitProgressValue(targetPages, true);
+        });
+      });
 
       card.querySelectorAll('.star-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1283,135 +1625,374 @@
     }
 
     // =========================================================================
-    // Neues Buch hinzufügen & Schnellsuche
+    // KI-Buchempfehlungen (Gemini API mit Fallback)
     // =========================================================================
-    function openAddModal() {
-      const form = document.getElementById('add-book-form');
-      if (form) form.reset();
-      const resBox = document.getElementById('auto-detect-results');
-      if (resBox) {
-        resBox.innerHTML = '';
-        resBox.classList.add('hidden');
+    function renderAiSection() {
+      const container = document.getElementById('ai-results-container');
+      if (!container) return;
+
+      if (state.aiLoading) {
+        container.innerHTML = `
+          <div class="ios-card p-6 text-center space-y-2">
+            <div class="inline-block w-6 h-6 border-2 border-[#007aff] border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-[14px] font-medium text-black">Analysiere dein Bücherregal …</p>
+            <p class="text-[12px] text-[#8e8e93]">Suche nach passenden Titeln, Reihen und Autoren</p>
+          </div>
+        `;
+        return;
       }
-      openModal('add-modal');
+
+      if (!state.aiRecommendations || state.aiRecommendations.length === 0) {
+        container.innerHTML = `
+          <div class="ios-card p-5 text-center space-y-1.5">
+            <p class="text-[14px] font-semibold text-black">Noch keine Empfehlungen geladen</p>
+            <p class="text-[12px] text-[#8e8e93]">Tippe oben auf den blauen Button, um 4 personalisierte Buchvorschläge zu erhalten.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.aiRecommendations.map((rec, idx) => {
+        const alreadyInShelf = state.books.some(b =>
+          b.title.trim().toLowerCase() === rec.title.trim().toLowerCase()
+        );
+        return `
+          <div class="ios-card p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex gap-3 min-w-0">
+                ${renderBookCoverVisual({
+                  title: rec.title,
+                  author: rec.author,
+                  genre: rec.genre,
+                  isbn: rec.isbn,
+                  coverUrl: rec.isbn ? getOpenLibraryCoverUrl(rec.isbn) : '',
+                  theme: rec.theme || 'navy'
+                }, 'w-14 h-20 shrink-0')}
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-full bg-[#007aff]/12 text-[#007aff] text-[10px] font-semibold">${escapeHtml(rec.genre || 'Empfehlung')}</span>
+                    ${rec.series ? `<span class="text-[11px] font-medium text-[#8e8e93]">${escapeHtml(rec.series)}${rec.seriesNumber ? ` · Band ${rec.seriesNumber}` : ''}</span>` : ''}
+                  </div>
+                  <h3 class="text-[16px] font-bold text-black leading-snug mt-1">${escapeHtml(rec.title)}</h3>
+                  <p class="text-[13px] text-[#3c3c43]">${escapeHtml(rec.author)} · ca. ${rec.pages || 360} S.</p>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-[13px] text-[#3c3c43] bg-[#f2f2f7] p-2.5 rounded-[10px] leading-relaxed">
+              ${escapeHtml(rec.reason)}
+            </p>
+
+            <button
+              type="button"
+              data-ai-add-idx="${idx}"
+              ${alreadyInShelf ? 'disabled' : ''}
+              class="ai-add-btn w-full py-2.5 rounded-[11px] text-[13px] font-semibold transition ${alreadyInShelf ? 'bg-emerald-50 text-emerald-700' : 'bg-[#007aff]/12 active:bg-[#007aff]/20 text-[#007aff]'}"
+            >
+              ${alreadyInShelf ? 'Bereits im Bücherregal' : '+ Auf meine Merkliste setzen'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.ai-add-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rec = state.aiRecommendations[Number(btn.dataset.aiAddIdx)];
+          if (!rec) return;
+          const added = addBookEntry({
+            title: rec.title,
+            author: rec.author,
+            genre: rec.genre || 'Roman',
+            pages: rec.pages || 360,
+            isbn: rec.isbn || '',
+            series: rec.series || '',
+            seriesNumber: rec.seriesNumber || null,
+            theme: rec.theme || 'navy'
+          }, 'wishlist');
+          if (added) {
+            showToast(`„${rec.title}“ auf die Merkliste gesetzt`);
+            renderAiSection();
+          }
+        });
+      });
     }
 
-    function handleAddBookSubmit(e) {
-      e.preventDefault();
-      const title = document.getElementById('inp-title').value.trim();
-      const author = document.getElementById('inp-author').value.trim();
-      if (!title || !author) return;
+    async function generateAiRecommendations() {
+      if (state.aiLoading) return;
+      state.aiLoading = true;
+      renderAiSection();
 
-      const isbn = document.getElementById('inp-isbn').value.trim();
-      const coverUrl = document.getElementById('inp-cover-url').value.trim() || getOpenLibraryCoverUrl(isbn);
-      const pages = Math.max(1, Number(document.getElementById('inp-pages').value) || 320);
-      const status = document.getElementById('inp-status').value;
-      const sNum = Number(document.getElementById('inp-series-num').value);
+      const mood = (document.getElementById('inp-ai-mood')?.value || '').trim();
+      const shelfSummary = state.books
+        .slice(0, 25)
+        .map(b => `${b.title} (${b.author}, ${b.genre}${b.series ? `, Reihe: ${b.series}` : ''})`)
+        .join('; ');
+
+      const prompt = `Du bist ein persönlicher deutschsprachiger Literaturberater.
+Aktuelles Bücherregal des Nutzers: ${shelfSummary || 'Thriller, Science-Fiction und Sachbücher'}.
+Wunschrichtung des Nutzers: ${mood || 'Passend zu den vorhandenen Büchern und Autoren'}.
+Empfiehl 4 konkrete, real existierende Bücher, die noch NICHT im Regal stehen. Gib zu jedem Buch Titel, Autor, Genre, geschätzte Seitenzahl, ISBN-13 (falls bekannt), optionale Reihe + Bandnummer und eine kurze, persönliche Begründung auf Deutsch an.`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                title: { type: 'STRING' },
+                author: { type: 'STRING' },
+                genre: { type: 'STRING' },
+                pages: { type: 'INTEGER' },
+                isbn: { type: 'STRING' },
+                series: { type: 'STRING' },
+                seriesNumber: { type: 'INTEGER' },
+                reason: { type: 'STRING' }
+              },
+              required: ['title', 'author', 'genre', 'pages', 'reason']
+            }
+          }
+        }
+      };
+
+      const apiKey = '';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      try {
+        let response = null;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (response.ok) break;
+          await new Promise(r => setTimeout(r, 1000 * Math.pow(2, attempt)));
+        }
+
+        if (response && response.ok) {
+          const data = await response.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          const parsed = JSON.parse(rawText || '[]');
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            const themes = ['navy', 'crimson', 'emerald', 'violet'];
+            state.aiRecommendations = parsed.map((item, i) => ({
+              ...item,
+              theme: themes[i % themes.length]
+            }));
+            state.aiLoading = false;
+            renderAiSection();
+            return;
+          }
+        }
+      } catch (e) {
+        // Fallback unten verwenden
+      }
+
+      // Lokaler intelligenter Fallback passend zum bestehenden Regal
+      const fallbackPool = [
+        {
+          title: 'Thirteen',
+          author: 'Steve Cavanagh',
+          genre: 'Thriller',
+          pages: 448,
+          isbn: '9783442493357',
+          series: 'Eddie Flynn',
+          seriesNumber: 4,
+          theme: 'crimson',
+          reason: 'Perfekt passend zu „Fifty-Fifty“ und „Zu wenig Zeit zum Sterben“ – der Serienkiller sitzt hier selbst in der Jury.'
+        },
+        {
+          title: 'Diabolus',
+          author: 'Dan Brown',
+          genre: 'Thriller',
+          pages: 528,
+          isbn: '9783404156603',
+          series: '',
+          seriesNumber: null,
+          theme: 'navy',
+          reason: 'Wenn dir die Robert-Langdon-Reihe von Dan Brown gefällt, bietet dieser Kryptografie-Thriller genau dasselbe Tempo.'
+        },
+        {
+          title: 'Cryptos',
+          author: 'Ursula Poznanski',
+          genre: 'Thriller',
+          pages: 448,
+          isbn: '9783743200500',
+          series: '',
+          seriesNumber: null,
+          theme: 'violet',
+          reason: 'Ideal für Fans von „Erebos“ und „Layers“ – ein packender Thriller rund um virtuelle Welten.'
+        },
+        {
+          title: 'The Ballad of Songbirds and Snakes',
+          author: 'Suzanne Collins',
+          genre: 'Sci-Fi',
+          pages: 544,
+          isbn: '9780702300172',
+          series: 'The Hunger Games',
+          seriesNumber: 0,
+          theme: 'amber',
+          reason: 'Die Vorgeschichte zu deiner englischen „The Hunger Games“-Trilogie rund um den jungen Coriolanus Snow.'
+        }
+      ];
+
+      state.aiRecommendations = fallbackPool.filter(rec =>
+        !state.books.some(b => b.title.trim().toLowerCase() === rec.title.trim().toLowerCase())
+      );
+      if (state.aiRecommendations.length === 0) state.aiRecommendations = fallbackPool;
+      state.aiLoading = false;
+      renderAiSection();
+    }
+
+    // =========================================================================
+    // Bücher hinzufügen, Suche & Thalia-Importer
+    // =========================================================================
+    function getAllCatalogBooks() {
+      const fromThalia = Object.values(THALIA_ARTICLE_MAP);
+      return [...fromThalia, ...EXTRA_BOOK_CATALOG];
+    }
+
+    function addBookEntry(entry, status = 'wishlist') {
+      const title = (entry.title || '').trim();
+      const author = (entry.author || 'Unbekannt').trim();
+      if (!title) return false;
+
+      const exists = state.books.some(b =>
+        b.title.trim().toLowerCase() === title.toLowerCase() &&
+        b.author.trim().toLowerCase() === author.toLowerCase()
+      );
+      if (exists) return false;
+
+      const pages = Math.max(1, Number(entry.pages) || 320);
+      const isbn = String(entry.isbn || '').replace(/[^0-9Xx]/g, '');
+      const coverUrl = (entry.coverUrl || '').trim() || getOpenLibraryCoverUrl(isbn);
 
       state.books.unshift({
-        id: 'book-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        id: `book-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         title,
         author,
-        genre: document.getElementById('inp-genre').value.trim() || 'Roman',
+        genre: (entry.genre || 'Roman').trim(),
         pages,
         pagesRead: status === 'read' ? pages : 0,
         status,
         rating: 0,
-        series: document.getElementById('inp-series').value.trim(),
-        seriesNumber: sNum > 0 ? sNum : null,
+        series: (entry.series || '').trim(),
+        seriesNumber: Number(entry.seriesNumber) > 0 ? Number(entry.seriesNumber) : null,
         isbn,
         coverUrl,
-        theme: document.getElementById('inp-theme').value || 'slate',
-        notes: document.getElementById('inp-notes').value.trim(),
+        theme: entry.theme || 'slate',
+        notes: (entry.notes || '').trim(),
+        finishedMonth: '',
         addedAt: Date.now()
       });
 
       saveState();
-      closeModal('add-modal');
       render();
-      showToast(`„${title}“ ins Regal gestellt`);
-    }
-
-    function getAllCatalogBooks() {
-      return [...Object.values(THALIA_ARTICLE_MAP), ...EXTRA_BOOK_CATALOG];
+      return true;
     }
 
     async function searchBooksCombined(query) {
-      const q = String(query || '').trim().toLowerCase();
+      const q = (query || '').trim();
       if (q.length < 2) return [];
+      const qLower = q.toLowerCase();
 
-      const localMatches = getAllCatalogBooks().filter(item => {
-        const hay = `${item.title} ${item.author} ${item.series || ''} ${item.isbn || ''}`.toLowerCase();
-        return hay.includes(q);
-      }).map(item => ({
-        ...item,
-        coverUrl: getOpenLibraryCoverUrl(item.isbn)
-      }));
+      const localMatches = getAllCatalogBooks()
+        .filter(item => {
+          const hay = `${item.title} ${item.author} ${item.series || ''} ${item.isbn || ''}`.toLowerCase();
+          return hay.includes(qLower);
+        })
+        .map(item => ({
+          ...item,
+          coverUrl: item.coverUrl || getOpenLibraryCoverUrl(item.isbn)
+        }));
 
       try {
-        const resp = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=6`);
-        if (resp.ok) {
-          const data = await resp.json();
+        const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=6&langRestrict=de`);
+        if (res.ok) {
+          const data = await res.json();
           const apiItems = (data.items || []).map(v => {
             const info = v.volumeInfo || {};
             const ids = info.industryIdentifiers || [];
-            const isbnObj = ids.find(i => i.type === 'ISBN_13') || ids.find(i => i.type === 'ISBN_10');
-            const isbn = isbnObj ? isbnObj.identifier : '';
-            const thumb = info.imageLinks ? (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail || '').replace('http://', 'https://') : '';
+            const isbn13 = ids.find(i => i.type === 'ISBN_13')?.identifier || ids[0]?.identifier || '';
+            const thumb = info.imageLinks?.thumbnail || info.imageLinks?.smallThumbnail || '';
             return {
-              title: info.title || 'Unbekannter Titel',
-              author: (info.authors && info.authors.join(', ')) || 'Unbekannter Autor',
-              genre: (info.categories && info.categories[0]) || 'Roman',
-              pages: info.pageCount || 320,
-              isbn,
+              title: info.title || '',
+              author: Array.isArray(info.authors) ? info.authors.join(', ') : 'Unbekannt',
+              genre: Array.isArray(info.categories) && info.categories[0] ? info.categories[0] : 'Roman',
+              pages: Number(info.pageCount) || 320,
+              isbn: isbn13,
               series: '',
               seriesNumber: null,
-              theme: 'navy',
-              coverUrl: thumb || getOpenLibraryCoverUrl(isbn)
+              coverUrl: thumb ? thumb.replace('http://', 'https://') : getOpenLibraryCoverUrl(isbn13),
+              theme: 'navy'
             };
+          }).filter(b => b.title);
+
+          const merged = [...localMatches];
+          apiItems.forEach(apiBook => {
+            const dup = merged.some(m => m.title.toLowerCase() === apiBook.title.toLowerCase());
+            if (!dup) merged.push(apiBook);
           });
-          return [...localMatches, ...apiItems].slice(0, 8);
+          return merged.slice(0, 8);
         }
       } catch (e) {
-        // Offline / API-Limit -> lokale Treffer reichen aus
+        // Lokale Treffer zurückgeben
       }
+
       return localMatches.slice(0, 8);
+    }
+
+    function openAddModal() {
+      const form = document.getElementById('add-book-form');
+      if (form) form.reset();
+      const autoInput = document.getElementById('inp-auto-query');
+      if (autoInput) autoInput.value = '';
+      const clearBtn = document.getElementById('btn-clear-auto-query');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      const box = document.getElementById('auto-detect-results');
+      if (box) {
+        box.innerHTML = '';
+        box.classList.add('hidden');
+      }
+      openModal('add-modal');
     }
 
     async function runAutoBookSearch(query) {
       const box = document.getElementById('auto-detect-results');
       if (!box) return;
-      if (!query || query.trim().length < 2) {
+      const q = (query || '').trim();
+      if (q.length < 2) {
         box.innerHTML = '';
         box.classList.add('hidden');
         return;
       }
 
       box.classList.remove('hidden');
-      box.innerHTML = '<p class="text-xs text-amber-800 py-1">Suche läuft …</p>';
-      const results = await searchBooksCombined(query);
+      box.innerHTML = `<p class="text-[12px] text-[#8e8e93] px-1">Suche nach „${escapeHtml(q)}“ …</p>`;
 
+      const results = await searchBooksCombined(q);
       if (results.length === 0) {
-        box.innerHTML = '<p class="text-xs text-zinc-500 py-1">Keine direkten Treffer – du kannst das Buch unten manuell eintragen.</p>';
+        box.innerHTML = `<p class="text-[12px] text-[#8e8e93] px-1">Keine direkten Treffer gefunden.</p>`;
         return;
       }
 
       box.innerHTML = results.map((item, idx) => `
-        <button type="button" data-idx="${idx}" class="auto-pick-btn w-full flex items-center gap-2.5 p-2 rounded-xl bg-white hover:bg-amber-100/70 border border-amber-200/70 text-left transition">
-          <div class="w-8 h-12 rounded bg-zinc-200 overflow-hidden shrink-0">
-            ${item.coverUrl ? `<img src="${escapeHtml(item.coverUrl)}" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : ''}
+        <button type="button" data-pick-idx="${idx}" class="auto-pick-btn w-full flex items-center gap-2.5 p-2 rounded-[10px] bg-[#f2f2f7] active:bg-zinc-200 text-left transition">
+          ${renderBookCoverVisual(item, 'w-9 h-13 shrink-0')}
+          <div class="flex-1 min-w-0">
+            <p class="text-[13px] font-semibold text-black truncate">${escapeHtml(item.title)}</p>
+            <p class="text-[11px] text-[#8e8e93] truncate">${escapeHtml(item.author)}${item.series ? ` · ${escapeHtml(item.series)} #${item.seriesNumber || ''}` : ''}</p>
           </div>
-          <div class="min-w-0 flex-1">
-            <p class="text-xs font-bold text-zinc-900 truncate">${escapeHtml(item.title)}</p>
-            <p class="text-[11px] text-zinc-500 truncate">${escapeHtml(item.author)} · ${item.pages || 320} S.</p>
-          </div>
-          <span class="text-[11px] font-bold text-amber-700 shrink-0">Übernehmen</span>
+          <span class="text-[11px] font-semibold text-[#007aff] shrink-0">Übernehmen</span>
         </button>
       `).join('');
 
       box.querySelectorAll('.auto-pick-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const picked = results[Number(btn.dataset.idx)];
+          const picked = results[Number(btn.dataset.pickIdx)];
           if (!picked) return;
           document.getElementById('inp-title').value = picked.title || '';
           document.getElementById('inp-author').value = picked.author || '';
@@ -1422,15 +2003,45 @@
           document.getElementById('inp-isbn').value = picked.isbn || '';
           document.getElementById('inp-cover-url').value = picked.coverUrl || '';
           document.getElementById('inp-theme').value = picked.theme || 'slate';
-          showToast('Buchdaten übernommen');
+          showToast('Buchdaten ausgefüllt');
         });
       });
     }
 
-    // =========================================================================
-    // Thalia Modal: Auto-Vervollständigung, Link-Import & Text-Import
-    // =========================================================================
+    function handleAddBookSubmit(e) {
+      e.preventDefault();
+      const title = document.getElementById('inp-title').value.trim();
+      const author = document.getElementById('inp-author').value.trim();
+      if (!title || !author) return;
+
+      const status = document.getElementById('inp-status').value;
+      const added = addBookEntry({
+        title,
+        author,
+        genre: document.getElementById('inp-genre').value.trim() || 'Roman',
+        pages: Number(document.getElementById('inp-pages').value) || 320,
+        series: document.getElementById('inp-series').value.trim(),
+        seriesNumber: Number(document.getElementById('inp-series-num').value) || null,
+        isbn: document.getElementById('inp-isbn').value.trim(),
+        coverUrl: document.getElementById('inp-cover-url').value.trim(),
+        theme: document.getElementById('inp-theme').value,
+        notes: document.getElementById('inp-notes').value.trim()
+      }, status);
+
+      closeModal('add-modal');
+      if (added) {
+        showToast(`„${title}“ ins Regal gestellt`);
+      } else {
+        showToast('Dieses Buch steht schon im Regal');
+      }
+    }
+
     function openThaliaModal() {
+      const box = document.getElementById('thalia-autocomplete-results');
+      if (box) {
+        box.innerHTML = '';
+        box.classList.add('hidden');
+      }
       openModal('thalia-modal');
     }
 
@@ -1438,6 +2049,7 @@
       const input = document.getElementById('inp-thalia-search');
       const box = document.getElementById('thalia-autocomplete-results');
       if (!input || !box) return;
+
       const q = input.value.trim();
       if (q.length < 2) {
         box.innerHTML = '';
@@ -1446,26 +2058,24 @@
       }
 
       box.classList.remove('hidden');
-      box.innerHTML = '<p class="text-xs text-sky-800 py-1">Durchsuche Thalia-Katalog …</p>';
-      const results = await searchBooksCombined(q);
+      box.innerHTML = `<p class="text-[12px] text-[#8e8e93] px-1">Suche im Thalia-Katalog …</p>`;
 
+      const results = await searchBooksCombined(q);
       if (results.length === 0) {
-        box.innerHTML = '<p class="text-xs text-zinc-500 py-1">Keine Treffer gefunden.</p>';
+        box.innerHTML = `<p class="text-[12px] text-[#8e8e93] px-1">Keine Treffer für „${escapeHtml(q)}“.</p>`;
         return;
       }
 
       box.innerHTML = results.map((item, idx) => `
-        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-sky-200">
+        <div class="flex items-center justify-between gap-2.5 p-2 rounded-[10px] bg-[#f2f2f7]">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-8 h-12 rounded bg-zinc-200 overflow-hidden shrink-0">
-              ${item.coverUrl ? `<img src="${escapeHtml(item.coverUrl)}" class="w-full h-full object-cover" onerror="this.style.display='none'" />` : ''}
-            </div>
+            ${renderBookCoverVisual(item, 'w-9 h-13 shrink-0')}
             <div class="min-w-0">
-              <p class="text-xs font-bold text-zinc-900 truncate">${escapeHtml(item.title)}</p>
-              <p class="text-[11px] text-zinc-500 truncate">${escapeHtml(item.author)}${item.series ? ` · ${escapeHtml(item.series)}` : ''}</p>
+              <p class="text-[13px] font-semibold text-black truncate">${escapeHtml(item.title)}</p>
+              <p class="text-[11px] text-[#8e8e93] truncate">${escapeHtml(item.author)}${item.series ? ` · ${escapeHtml(item.series)} #${item.seriesNumber || ''}` : ''}</p>
             </div>
           </div>
-          <button type="button" data-idx="${idx}" class="thalia-quick-add px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold shrink-0">
+          <button type="button" data-thalia-add-idx="${idx}" class="thalia-quick-add px-2.5 py-1.5 rounded-[8px] bg-[#007aff] text-white text-[11px] font-semibold shrink-0">
             + Ins Regal
           </button>
         </div>
@@ -1473,117 +2083,87 @@
 
       box.querySelectorAll('.thalia-quick-add').forEach(btn => {
         btn.addEventListener('click', () => {
-          const item = results[Number(btn.dataset.idx)];
+          const item = results[Number(btn.dataset.thaliaAddIdx)];
           if (!item) return;
-          addBookEntry(item, 'wishlist');
-          showToast(`„${item.title}“ hinzugefügt`);
+          const ok = addBookEntry(item, 'wishlist');
+          showToast(ok ? `„${item.title}“ hinzugefügt` : 'Bereits im Regal vorhanden');
         });
       });
     }
 
-    function addBookEntry(item, status = 'wishlist') {
-      const exists = state.books.some(b =>
-        b.title.trim().toLowerCase() === item.title.trim().toLowerCase() &&
-        b.author.trim().toLowerCase() === item.author.trim().toLowerCase()
-      );
-      if (exists) return false;
-
-      const pages = Math.max(1, Number(item.pages) || 320);
-      state.books.unshift({
-        id: 'book-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-        title: item.title,
-        author: item.author,
-        genre: item.genre || 'Roman',
-        pages,
-        pagesRead: status === 'read' ? pages : 0,
-        status,
-        rating: 0,
-        series: item.series || '',
-        seriesNumber: item.seriesNumber || null,
-        isbn: item.isbn || '',
-        coverUrl: item.coverUrl || getOpenLibraryCoverUrl(item.isbn),
-        theme: item.theme || 'slate',
-        notes: 'Über Thalia importiert',
-        addedAt: Date.now()
-      });
-      saveState();
-      render();
-      return true;
-    }
-
     function importFromThaliaLink() {
-      const raw = document.getElementById('inp-thalia-link').value.trim();
-      const targetStatus = document.getElementById('inp-thalia-link-status').value;
+      const raw = (document.getElementById('inp-thalia-link')?.value || '').trim();
+      const targetStatus = document.getElementById('inp-thalia-link-status')?.value || 'wishlist';
       if (!raw) {
         showToast('Bitte zuerst einen Thalia-Link einfügen');
         return;
       }
 
-      let addedCount = 0;
-      const articleIds = new Set();
-
-      // 1. Base64-Parameter ?eintraege=... aus geteilteliste auslesen
-      const matchEntries = raw.match(/eintraege=([^&\s]+)/i);
-      if (matchEntries) {
-        try {
-          const decoded = atob(decodeURIComponent(matchEntries[1]));
-          decoded.split(',').forEach(code => {
-            const clean = code.trim().toUpperCase();
-            if (/^A\d{8,}$/.test(clean)) articleIds.add(clean);
-          });
-        } catch (e) {
-          console.warn('Base64-Decodierung fehlgeschlagen:', e);
+      let articleIds = [];
+      try {
+        const urlMatch = raw.match(/https?:\/\/[^\s]+/);
+        const url = new URL(urlMatch ? urlMatch[0] : raw);
+        const encoded = url.searchParams.get('eintraege');
+        if (encoded) {
+          const decoded = atob(decodeURIComponent(encoded));
+          articleIds = decoded.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
         }
+        const pathIds = url.pathname.match(/A\d{7,12}/gi);
+        if (pathIds) articleIds.push(...pathIds.map(s => s.toUpperCase()));
+      } catch (e) {
+        const directIds = raw.match(/A\d{7,12}/gi);
+        if (directIds) articleIds.push(...directIds.map(s => s.toUpperCase()));
       }
 
-      // 2. Direkte Artikelnummern A10... im Link suchen
-      const directMatches = raw.match(/A\d{8,}/gi) || [];
-      directMatches.forEach(code => articleIds.add(code.toUpperCase()));
-
-      articleIds.forEach(code => {
-        const entry = THALIA_ARTICLE_MAP[code];
-        if (entry && addBookEntry(entry, targetStatus)) {
-          addedCount++;
-        }
-      });
-
-      if (addedCount > 0) {
-        showToast(`${addedCount} ${addedCount === 1 ? 'Buch' : 'Bücher'} aus Thalia-Link importiert`);
-        closeModal('thalia-modal');
-      } else if (articleIds.size > 0) {
-        showToast('Alle erkannten Bücher sind bereits im Regal');
-      } else {
-        showToast('Keine Artikelnummern im Link erkannt – nutze Feld 1 oder 3');
-      }
-    }
-
-    async function importFromThaliaText() {
-      const raw = document.getElementById('inp-thalia-paste').value.trim();
-      const targetStatus = document.getElementById('inp-thalia-paste-status').value;
-      if (!raw) {
-        showToast('Bitte kopierten Text oder ISBNs einfügen');
+      articleIds = [...new Set(articleIds)];
+      if (articleIds.length === 0) {
+        showToast('Keine Artikel-IDs im Link erkannt');
         return;
       }
 
-      let added = 0;
-      const isbns = Array.from(new Set((raw.match(/97[89]\d{10}/g) || [])));
+      let importedCount = 0;
+      articleIds.forEach(id => {
+        const mapped = THALIA_ARTICLE_MAP[id];
+        if (mapped && addBookEntry({ ...mapped, notes: `Thalia-Import (${id})` }, targetStatus)) {
+          importedCount++;
+        }
+      });
+
+      closeModal('thalia-modal');
+      showToast(importedCount > 0 ? `${importedCount} neue Bücher übernommen` : 'Alle bekannten Bücher sind schon im Regal');
+    }
+
+    async function importFromThaliaText() {
+      const raw = (document.getElementById('inp-thalia-paste')?.value || '').trim();
+      const targetStatus = document.getElementById('inp-thalia-paste-status')?.value || 'wishlist';
+      if (!raw) {
+        showToast('Bitte zuerst Text oder ISBNs einfügen');
+        return;
+      }
+
+      const isbns = [...new Set((raw.match(/\b97[89]\d{10}\b/g) || []))];
+      let addedCount = 0;
 
       for (const isbn of isbns) {
-        const local = getAllCatalogBooks().find(b => b.isbn === isbn);
-        if (local) {
-          if (addBookEntry(local, targetStatus)) added++;
+        const catalogHit = getAllCatalogBooks().find(b => b.isbn === isbn);
+        if (catalogHit) {
+          if (addBookEntry(catalogHit, targetStatus)) addedCount++;
         } else {
-          const found = await searchBooksCombined(isbn);
-          if (found[0] && addBookEntry(found[0], targetStatus)) added++;
+          const res = await searchBooksCombined(isbn);
+          if (res[0] && addBookEntry(res[0], targetStatus)) addedCount++;
         }
       }
 
-      if (added > 0) {
-        showToast(`${added} ${added === 1 ? 'Buch' : 'Bücher'} übernommen`);
-        closeModal('thalia-modal');
-      } else {
-        showToast('Keine neuen ISBNs im Text gefunden');
+      if (isbns.length === 0) {
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l.length >= 3 && !/warenkorb|merken|€|eur|inkl\./i.test(l));
+        for (const line of lines.slice(0, 10)) {
+          const hit = getAllCatalogBooks().find(b => b.title.toLowerCase() === line.toLowerCase());
+          if (hit && addBookEntry(hit, targetStatus)) addedCount++;
+        }
       }
+
+      closeModal('thalia-modal');
+      showToast(addedCount > 0 ? `${addedCount} Bücher aus Text übernommen` : 'Keine neuen Bücher erkannt');
     }
 
     // =========================================================================
@@ -1751,6 +2331,16 @@
       document.getElementById('btn-thalia-search-go').addEventListener('click', searchThaliaDirect);
       document.getElementById('btn-import-thalia-link').addEventListener('click', importFromThaliaLink);
       document.getElementById('btn-import-thalia-text').addEventListener('click', importFromThaliaText);
+
+      // KI-Empfehlungen Events
+      document.getElementById('btn-generate-ai').addEventListener('click', generateAiRecommendations);
+      document.querySelectorAll('.ai-mood-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const moodInput = document.getElementById('inp-ai-mood');
+          if (moodInput) moodInput.value = chip.dataset.mood || '';
+          generateAiRecommendations();
+        });
+      });
 
       // Cover-Datei Uploads & Cover-Suche beim Bearbeiten
       document.getElementById('inp-cover-file').addEventListener('change', (e) => {
